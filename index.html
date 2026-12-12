@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SeaPay Clone - Full Features</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --dana-blue: #118EEA;
+            --dana-yellow: #FFCC00;
+            --dana-bg: #F4F5F7;
+            --text-dark: #1a1a1a;
+            --text-gray: #888888;
+        }
+
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            font-family: 'Inter', sans-serif; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        body { 
+            background-color: #dcdcdc; 
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; 
+        }
+        
+        /* Container HP */
+        .app-container { 
+            width: 100%; max-width: 390px; 
+            height: 100vh; max-height: 844px; 
+            background: var(--dana-bg); 
+            position: relative; overflow: hidden; 
+            display: flex; flex-direction: column; 
+            box-shadow: 0 0 40px rgba(0,0,0,0.2);
+        }
+        
+        /* Page Routing */
+        .page { display: none; flex-direction: column; height: 100%; overflow-y: auto; overflow-x: hidden; padding-bottom: 110px; scrollbar-width: none; }
+        .page::-webkit-scrollbar { display: none; }
+        .page.active { display: flex; }
+
+        /* ==================== BERANDA ==================== */
+        
+        .beranda-header {
+            background: linear-gradient(180deg, #FFC800 0%, #FFD633 100%);
+            padding: 25px 20px 75px 20px;
+            border-bottom-left-radius: 25px;
+            border-bottom-right-radius: 25px;
+            position: relative;
+        }
+
+        .top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        
+        .saldo-container { display: flex; align-items: center; gap: 10px; color: #1a1a1a; font-weight: 800; font-size: 22px; position: relative; }
+        .saldo-container i.fa-circle-dollar-to-slot { font-size: 24px; }
+        
+        /* ANIMASI TUTUP SALDO (SOFT BLUR) */
+        .saldo-value-wrap { position: relative; display: inline-block; overflow: hidden; transition: all 0.3s; }
+        .saldo-text { transition: filter 0.3s; display: inline-block; }
+        .saldo-cover {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 214, 51, 0.8); /* Warna dasar kuning transparan */
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            opacity: 0; transition: opacity 0.3s;
+            border-radius: 6px;
+        }
+        .saldo-hidden .saldo-text { filter: blur(8px); user-select: none; }
+        .saldo-hidden .saldo-cover { opacity: 1; }
+
+        .btn-promo { 
+            background: #D1E9A0; color: #2B4E00; 
+            padding: 8px 12px; border-radius: 20px; 
+            font-weight: 800; font-size: 13px; border: none; 
+            display: flex; align-items: center; gap: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn-promo span { background: #62C000; color: white; padding: 3px 6px; border-radius: 10px; font-size: 11px; }
+
+        /* ==================== LIQUID GLASS (TOP) ==================== */
+        .action-grid { 
+            display: flex; justify-content: space-between; padding: 0 5px; 
+            position: relative; z-index: 20;
+        }
+        
+        .action-item { display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; }
+
+        .glass-btn {
+            width: 54px; height: 54px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 
+                0 8px 16px rgba(0, 0, 0, 0.1),
+                inset 0 1px 1px rgba(255, 255, 255, 0.8),
+                inset 0 -2px 4px rgba(0, 0, 0, 0.05);
+            display: flex; justify-content: center; align-items: center; 
+            position: relative; overflow: hidden;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .action-item:active .glass-btn { transform: scale(0.95); background: rgba(255, 255, 255, 0.5); }
+
+        .glass-btn::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%);
+            border-radius: 18px 18px 0 0; pointer-events: none;
+        }
+
+        .glass-btn i { font-size: 22px; color: #333; z-index: 1; text-shadow: 0 1px 2px rgba(255,255,255,0.5); }
+        .glass-btn span.rp { font-weight: 800; font-size: 18px; color: #333; z-index: 1; text-shadow: 0 1px 2px rgba(255,255,255,0.5); }
+        .glass-btn .arrow-icon { position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; color: rgba(0,0,0,0.5); z-index: 1; }
+
+        .action-item > span { color: #1a1a1a; font-size: 12px; font-weight: 700; }
+
+        /* ==================== CONTENT ==================== */
+        .beranda-content { padding: 0 15px; margin-top: -45px; position: relative; z-index: 10; }
+
+        .white-card { 
+            background: white; border-radius: 16px; padding: 20px 15px; margin-bottom: 15px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); 
+        }
+
+        .menu-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 10px; text-align: center; }
+        .menu-grid-item { display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: #333; }
+        .menu-grid-icon { font-size: 28px; height: 30px; display: flex; align-items: center; justify-content: center; }
+        .menu-grid-item span { font-size: 11px; font-weight: 600; line-height: 1.3; color: #333; }
+        
+        .ic-dana { color: #118EEA; } .ic-pokemon { color: #EE1515; } .ic-play { color: #34A853; }
+        .ic-pulsa { color: #EE1515; } .ic-holiday { color: #118EEA; } .ic-rewards { color: #EE1515; }
+        .ic-travel { color: #7B2CBF; } .ic-more { color: #666; }
+
+        .notif-list { display: flex; flex-direction: column; gap: 12px; }
+        .notif-item { display: flex; align-items: center; gap: 12px; }
+        .notif-item img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+        .notif-item .icon { width: 32px; height: 32px; border-radius: 50%; background: #118EEA; color: white; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .notif-text { flex: 1; font-size: 13px; color: #333; }
+        .notif-text b { color: #118EEA; }
+
+        .banner-box {
+            border-radius: 12px; margin-bottom: 15px; overflow: hidden; position: relative;
+            background: #118EEA; display: flex; flex-direction: column; justify-content: center;
+            padding: 20px; box-shadow: 0 4px 12px rgba(17, 142, 234, 0.2); min-height: 140px;
+        }
+        .banner-box img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+        .banner-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, rgba(0,60,120,0.9) 0%, rgba(0,60,120,0.4) 100%); z-index: 1; }
+        .banner-content { position: relative; z-index: 2; color: white; }
+        .banner-content h3 { font-size: 20px; font-weight: 800; font-style: italic; color: #FFD633; text-shadow: 1px 1px 2px #000; margin-bottom: 5px;}
+        .banner-content p { font-size: 13px; font-weight: 600; margin-bottom: 15px; }
+        .banner-content button { background: #FFD633; color: #333; border: none; padding: 8px 20px; border-radius: 20px; font-weight: 800; font-size: 12px; }
+
+        /* ==================== DOMPET ==================== */
+        .dompet-header {
+            background: #118EEA; padding: 20px; border-bottom-left-radius: 25px; border-bottom-right-radius: 25px;
+            display: flex; align-items: center; justify-content: space-between; color: white; position: relative; z-index: 10;
+        }
+        .dompet-header .title { font-size: 16px; font-weight: 700; }
+        .dompet-header .logo { font-size: 12px; font-weight: 800; line-height: 1; }
+        .dompet-header .logo i { font-size: 16px; margin-bottom: 2px;}
+
+        .dompet-content { padding: 0 15px; margin-top: -15px; position: relative; z-index: 20; }
+
+        .search-bar { 
+            background: white; border-radius: 12px; padding: 12px 15px; display: flex; align-items: center; gap: 10px; 
+            color: #999; font-size: 14px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .section-label { font-size: 12px; font-weight: 800; color: #555; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;}
+
+        .smartpay-toggle-card {
+            background: white; border-radius: 16px; padding: 15px; display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .smartpay-toggle-card h4 { font-size: 14px; color: #333; margin-bottom: 4px; }
+        .smartpay-toggle-card h4 span { color: #118EEA; }
+        .smartpay-toggle-card p { font-size: 11px; color: #666; line-height: 1.4; }
+        
+        .toggle-bg { width: 44px; height: 26px; background: #E5E5EA; border-radius: 15px; position: relative; }
+        .toggle-knob { width: 22px; height: 22px; background: white; border-radius: 50%; position: absolute; top: 2px; left: 2px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+
+        .stacked-cards-wrapper { position: relative; margin-bottom: 25px; }
+        .card-blue-top {
+            background: linear-gradient(135deg, #2C9EF5, #118EEA); border-radius: 20px 20px 0 0; padding: 20px;
+            color: white; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; position: relative; z-index: 2;
+        }
+        .card-white-bottom {
+            background: white; border-radius: 20px; padding: 20px; margin-top: -15px; position: relative; z-index: 3;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .smartpay-badge { 
+            background: #118EEA; color: white; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; 
+            display: inline-flex; align-items: center; gap: 5px; margin-bottom: 15px; 
+        }
+        .add-btn { border: 1.5px solid #118EEA; color: #118EEA; background: transparent; padding: 6px 12px; border-radius: 15px; font-weight: 800; font-size: 11px; display: flex; align-items: center; gap: 3px; }
+        .card-bottom-content { display: flex; justify-content: space-between; align-items: flex-end; }
+        .card-bottom-text h3 { font-size: 16px; font-weight: 800; color: #333; margin-bottom: 5px; }
+        .card-bottom-text p { font-size: 12px; color: #666; }
+        .btn-buka { border: 1.5px solid #ccc; color: #333; background: white; padding: 6px 20px; border-radius: 20px; font-weight: 800; font-size: 12px; }
+
+        /* ==================== SAYA ==================== */
+        .saya-header {
+            background: linear-gradient(180deg, #FFCC00 0%, #FFC800 100%); padding: 30px 20px 20px;
+            border-bottom-left-radius: 25px; border-bottom-right-radius: 25px; position: relative;
+        }
+        .tab-switch { background: rgba(0,0,0,0.1); border-radius: 20px; display: flex; width: 180px; margin: 0 auto 25px; padding: 4px; }
+        .tab-btn { flex: 1; text-align: center; padding: 8px 0; font-size: 13px; font-weight: 700; color: #333; border-radius: 16px; }
+        .tab-btn.active { background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+        .profile-row { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .profile-img { width: 65px; height: 65px; border-radius: 50%; border: 3px solid white; object-fit: cover; }
+        .profile-info { flex: 1; }
+        .profile-info h2 { font-size: 16px; font-weight: 800; color: #1a1a1a; display: flex; align-items: center; gap: 5px; }
+        .profile-info p { font-size: 13px; color: #333; margin-top: 3px; font-weight: 500;}
+        .badge-row { display: flex; gap: 8px; margin-top: 8px; }
+        .premium-tag { background: #D1E9A0; color: #2B4E00; padding: 4px 10px; border-radius: 12px; font-size: 10px; font-weight: 800; display: flex; align-items: center; gap: 4px;}
+        .premium-tag i { color: #62C000; }
+        
+        .qr-protect-btns { display: flex; gap: 10px; margin-top: 15px; }
+        .qr-btn { flex: 1; background: transparent; border: 1.5px solid #1a1a1a; color: #1a1a1a; padding: 10px; border-radius: 20px; font-weight: 700; font-size: 13px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .protect-btn { flex: 1; background: #8B4513; color: white; border: none; padding: 10px; border-radius: 20px; font-weight: 700; font-size: 13px; display: flex; justify-content: center; align-items: center; gap: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+
+        .saya-content { padding: 0 15px; margin-top: -15px; position: relative; z-index: 10; }
+        .menu-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 10px; text-align: center; margin-bottom: 15px; }
+        .menu-grid-3 .menu-item { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; }
+        .menu-grid-3 .icon-circle { width: 45px; height: 45px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 22px; margin-bottom: 4px; }
+        .menu-grid-3 span.title { font-size: 12px; font-weight: 700; color: #333; }
+        .menu-grid-3 span.sub { font-size: 10px; font-weight: 600; color: #118EEA; }
+
+        .dots { display: flex; justify-content: center; gap: 5px; margin-bottom: 15px; }
+        .dot { width: 6px; height: 6px; background: #ddd; border-radius: 50%; }
+        .dot.active { background: #118EEA; }
+
+        .money-flow { display: flex; background: white; border-radius: 16px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); align-items: center; }
+        .money-item { flex: 1; display: flex; align-items: center; gap: 10px; }
+        .money-icon { width: 35px; height: 35px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 16px; color: white; }
+        .money-icon.in { background: #00C853; }
+        .money-icon.out { background: #FF9100; }
+        .money-text span { display: block; font-size: 11px; color: #888; font-weight: 600; }
+        .money-text strong { font-size: 14px; font-weight: 800; color: #333; }
+        .divider { width: 1px; height: 30px; background: #eee; margin: 0 15px; }
+
+        .list-menu { background: white; border-radius: 16px; overflow: hidden; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .list-item { display: flex; align-items: center; padding: 15px; border-bottom: 1px solid #f5f5f5; gap: 15px; }
+        .list-item:last-child { border-bottom: none; }
+        .list-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 18px; }
+        .list-text { flex: 1; font-size: 14px; font-weight: 600; color: #333; }
+        .list-text small { display: block; font-size: 11px; font-weight: 400; color: #888; margin-top: 3px; }
+        .list-item > i.fa-chevron-right { color: #ccc; font-size: 14px; }
+        .version { text-align: center; font-size: 11px; color: #999; margin-bottom: 20px; font-weight: 500;}
+
+        /* ==================== HALAMAN AKTIVITAS ==================== */
+        .aktivitas-header {
+            background: white; padding: 20px; position: sticky; top: 0; z-index: 10;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .aktivitas-title { font-size: 18px; font-weight: 800; text-align: center; color: #333; }
+        
+        .transaksi-list { padding: 15px; }
+        .transaksi-item {
+            background: white; border-radius: 12px; padding: 15px; margin-bottom: 10px;
+            display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03); cursor: pointer; border: 1px solid #f0f0f0;
+        }
+        .transaksi-item:active { background: #f9f9f9; }
+        
+        .trx-left { display: flex; align-items: center; gap: 12px; }
+        .trx-icon { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; color: white; }
+        .trx-icon.in { background: #00C853; }
+        .trx-icon.out { background: #FF9100; }
+        
+        .trx-details h4 { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 3px; }
+        .trx-details p { font-size: 11px; color: #888; }
+        
+        .trx-amount { font-size: 14px; font-weight: 800; }
+        .trx-amount.in { color: #00C853; }
+        .trx-amount.out { color: #333; }
+
+        .empty-state { text-align: center; padding: 50px 20px; color: #999; font-size: 14px; }
+
+        /* ==================== LIQUID GLASS NAVBAR ==================== */
+        .bottom-nav-container {
+            position: absolute; bottom: 20px; left: 15px; right: 15px;
+            z-index: 999; display: flex; justify-content: center;
+        }
+
+        .liquid-nav {
+            width: 100%; height: 65px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            border-right: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 35px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15), inset 0 2px 4px rgba(255, 255, 255, 0.9), inset 0 -2px 4px rgba(0, 0, 0, 0.05);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 10px; position: relative;
+        }
+
+        .liquid-nav::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 100%);
+            border-radius: 35px 35px 0 0; pointer-events: none;
+        }
+        
+        .nav-item { 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; 
+            color: #555; text-decoration: none; font-size: 10px; font-weight: 700; 
+            flex: 1; height: 100%; cursor: pointer; z-index: 2; transition: color 0.2s;
+        }
+        .nav-item i { font-size: 20px; }
+        .nav-item.active { color: #111; }
+        
+        .nav-pay-wrapper { flex: 0 0 70px; display: flex; justify-content: center; align-items: center; position: relative; height: 100%; }
+
+        .nav-pay-glass {
+            position: absolute; top: -20px; width: 60px; height: 60px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15), inset 0 2px 2px rgba(255,255,255,1);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 3; transition: transform 0.2s;
+        }
+        .nav-pay-glass:active { transform: scale(0.9); }
+        .nav-pay-glass::before {
+            content: ''; position: absolute; top: 2px; left: 2px; right: 2px; height: 40%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.9), rgba(255,255,255,0));
+            border-radius: 50% 50% 0 0; pointer-events: none;
+        }
+        .nav-pay-glass i { font-size: 24px; color: #111; z-index: 1;}
+        .nav-pay-glass span { font-size: 9px; font-weight: 800; margin-top: 1px; color: #111; z-index: 1;}
+
+        /* ==================== BOTTOM SHEET (MODAL & KEYPAD) ==================== */
+        .overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 1000;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .overlay.active { opacity: 1; pointer-events: auto; }
+
+        .bottom-sheet {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: white; border-top-left-radius: 24px; border-top-right-radius: 24px;
+            padding: 20px; z-index: 1001;
+            transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex; flex-direction: column; min-height: 500px;
+        }
+        .bottom-sheet.active { transform: translateY(0); }
+
+        .sheet-handle { width: 40px; height: 4px; background: #ccc; border-radius: 2px; margin: 0 auto 20px; }
+
+        .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .sheet-title { font-size: 18px; font-weight: 800; color: #333; }
+        .close-btn { background: #f0f0f0; border: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #666; cursor: pointer; }
+
+        /* Step Input */
+        .step-input { display: none; flex-direction: column; align-items: center; width: 100%; }
+        .step-input.active { display: flex; }
+        
+        .phone-input-box {
+            font-size: 28px; font-weight: 700; color: #333; letter-spacing: 1px;
+            margin-bottom: 30px; text-align: center; width: 100%; border-bottom: 2px solid #eee; padding-bottom: 10px;
+        }
+        .phone-input-box .placeholder { color: #ccc; }
+
+        .step-amount { display: none; flex-direction: column; align-items: center; width: 100%; }
+        .step-amount.active { display: flex; }
+
+        .amount-display {
+            text-align: center; font-size: 36px; font-weight: 800; color: #333;
+            margin-bottom: 30px; border-bottom: 2px solid #eee; padding-bottom: 15px; width: 100%;
+        }
+        .amount-display span { font-size: 20px; color: #888; margin-right: 5px; }
+
+        /* Custom Keypad */
+        .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+        .num-btn {
+            background: #f5f5f5; border: none; padding: 18px; border-radius: 12px;
+            font-size: 22px; font-weight: 600; color: #333; cursor: pointer; transition: background 0.1s;
+        }
+        .num-btn:active { background: #e0e0e0; }
+        .num-btn.action { font-size: 16px; color: #118EEA; font-weight: 700; }
+        
+        .btn-submit {
+            background: #118EEA; color: white; border: none; padding: 16px; border-radius: 12px;
+            font-size: 16px; font-weight: 700; margin-top: 20px; cursor: pointer; width: 100%;
+            box-shadow: 0 4px 10px rgba(17, 142, 234, 0.3);
+        }
+        .btn-submit:active { background: #0a6ebd; }
+
+        .step-success { display: none; flex-direction: column; align-items: center; width: 100%; padding: 20px 0; }
+        .step-success.active { display: flex; }
+        .success-icon { width: 80px; height: 80px; background: #00C853; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 40px; color: white; margin-bottom: 20px; }
+        .success-title { font-size: 20px; font-weight: 800; color: #333; margin-bottom: 10px; }
+        .success-desc { font-size: 14px; color: #666; text-align: center; margin-bottom: 30px; line-height: 1.5; }
+
+        /* Detail Transaksi Modal */
+        .trx-detail-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed #eee; font-size: 14px; }
+        .trx-detail-row:last-child { border-bottom: none; }
+        .trx-detail-label { color: #888; }
+        .trx-detail-val { font-weight: 600; color: #333; text-align: right; }
+        .trx-detail-val.green { color: #00C853; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    
+    <!-- ================= PAGE 1: BERANDA ================= -->
+    <div id="page-beranda" class="page active">
+        <div class="beranda-header">
+            <div class="top-row">
+                <div class="saldo-container">
+                    <i class="fa-solid fa-circle-dollar-to-slot" style="color: #1a1a1a;"></i>
+                    <div class="saldo-value-wrap" id="saldo-wrap">
+                        <span class="saldo-text" id="saldo-beranda">Rp 4.633.010</span>
+                        <div class="saldo-cover"></div>
+                    </div>
+                    <i class="fa-solid fa-eye-slash" style="font-size: 16px; cursor: pointer;" id="eye-icon" onclick="toggleSaldo()"></i>
+                </div>
+                <button class="btn-promo">Dapat <span>Rp7.000</span></button>
+            </div>
+
+            <!-- LIQUID GLASS BUTTONS TOP -->
+            <div class="action-grid">
+                <div class="action-item" onclick="startFlow('Top Up', true, 'Sumber Dana')">
+                    <div class="glass-btn">
+                        <i class="fa-solid fa-plus"></i>
+                        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+                    </div>
+                    <span>Top Up</span>
+                </div>
+                <div class="action-item" onclick="startFlow('Minta', true, 'Nomor Peminta')">
+                    <div class="glass-btn">
+                        <span class="rp">Rp</span>
+                        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+                    </div>
+                    <span>Minta</span>
+                </div>
+                <div class="action-item" onclick="startFlow('Kirim', true, 'Nomor Penerima')">
+                    <div class="glass-btn">
+                        <span class="rp">Rp</span>
+                        <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+                    </div>
+                    <span>Kirim</span>
+                </div>
+                <div class="action-item" onclick="alert('Tidak ada pesan baru.')">
+                    <div class="glass-btn">
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <span>Pesan</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="beranda-content">
+            <div class="white-card">
+                <div class="menu-grid-4">
+                    <a href="#" class="menu-grid-item"><div class="menu-grid-icon ic-dana"><i class="fa-solid fa-wallet"></i></div><span>SeaPay<br>CICIL</span></a>
+                    <a href="#" class="menu-grid-item"><div class="menu-grid-icon ic-pokemon"><i class="fa-solid fa-circle-dot"></i></div><span>Misi<br>Skin</span></a>
+                    <a href="#" class="menu-grid-item"><div class="menu-grid-icon ic-play"><i class="fa-brands fa-google-play"></i></div><span>Google<br>Play Zone</span></a>
+                    <a href="#" class="menu-grid-item"><div class="menu-grid-icon ic-pulsa"><i class="fa-solid fa-mobile-screen"></i></div><span>Pulsa &<br>Data</span></a>
+                    <a href="#" class="menu-grid-item"><div class="menu-grid-icon ic-holiday"><i class="fa-solid fa-suitcase"></i></div><span>Holiday<br>Deals</span></a>
+                    <a href="#" class="menu-grid-item"><div class="menu-grid-icon ic-rewards"><i class="fa-solid fa-gift"></i></div><span>A+<br>Rewards</span></a>
+                    <a href="#" class="menu-grid-item"><div class="menu-grid-icon ic-travel"><i class="fa-solid fa-plane"></i></div><span>Travel</span></a>
+                    <a href="#" class="menu-grid-item"><div class="menu-grid-icon ic-more"><i class="fa-solid fa-border-all"></i></div><span>Lihat<br>Semua</span></a>
+                </div>
+            </div>
+
+            <div class="white-card" style="padding: 15px;">
+                <div class="notif-list">
+                    <div class="notif-item">
+                        <img src="https://i.ibb.co.com/hxV5NXV4/wwwxxxjjj.jpg" alt="User">
+                        <div class="notif-text">Kamu dapat <b>Saldo Kaget</b> 🧧</div>
+                        <i class="fa-regular fa-heart" style="color: #ccc;"></i>
+                    </div>
+                    <div class="notif-item" style="background: #f0f8ff; padding: 8px; border-radius: 8px; margin: 0 -8px;">
+                        <img src="https://i.ibb.co.com/hxV5NXV4/wwwxxxjjj.jpg" alt="User">
+                        <div class="notif-text">Kamu ultah 🎂 <b>rayakan</b></div>
+                        <i class="fa-solid fa-gift" style="color: #ff4d4d;"></i>
+                    </div>
+                    <div class="notif-item">
+                        <div class="icon"><i class="fa-solid fa-comment-dots"></i></div>
+                        <div class="notif-text">SeaPay Main <b>Joy Games</b> buat Double Beans 🎮</div>
+                        <i class="fa-solid fa-bullhorn" style="color: #118EEA;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="banner-box">
+                <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Banner Promo">
+                <div class="banner-overlay"></div>
+                <div class="banner-content">
+                    <h3>Spesial 12.12</h3>
+                    <p>Kirim Uang ke SeaPay<br>Cashback s/d Rp 121 Ribu</p>
+                    <button>Serbu Sekarang</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= PAGE 2: AKTIVITAS ================= -->
+    <div id="page-aktivitas" class="page">
+        <div class="aktivitas-header">
+            <div class="aktivitas-title">Aktivitas</div>
+        </div>
+        <div class="transaksi-list" id="transaksi-list">
+            <div class="empty-state" id="empty-state">Belum ada transaksi.</div>
+        </div>
+    </div>
+
+    <!-- ================= PAGE 3: DOMPET ================= -->
+    <div id="page-dompet" class="page">
+        <div class="dompet-header">
+            <div class="logo"><i class="fa-solid fa-shield-halved"></i><br>SeaPay<br>PROTECTION</div>
+            <div class="title">Dompet</div>
+            <div style="width: 30px; height: 30px; border-radius: 50%; background: #1a1a1a; color: white; display: flex; align-items: center; justify-content: center; font-size: 14px;"><i class="fa-solid fa-plus"></i></div>
+        </div>
+
+        <div class="dompet-content">
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Lagi cari apa di Dompet?</span>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <div class="section-label" style="margin:0;">METODE PEMBAYARAN</div>
+                <div style="font-size: 11px; color: #888; font-weight: 600;">2 KARTU</div>
+            </div>
+
+            <div class="smartpay-toggle-card">
+                <div style="flex: 1;">
+                    <h4>Atur Pembayaran <span><i class="fa-solid fa-bolt"></i> SMARTPAY</span></h4>
+                    <p>Atur urutan metode pembayaran dan pembayaran cadangan.</p>
+                </div>
+                <div class="toggle-bg"><div class="toggle-knob"></div></div>
+            </div>
+
+            <div class="stacked-cards-wrapper">
+                <div class="card-blue-top"><i class="fa-solid fa-wallet"></i> BALANCE</div>
+                <div class="card-white-bottom">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                        <div class="smartpay-badge"><i class="fa-solid fa-bolt"></i> SMARTPAY</div>
+                        <button class="add-btn">+ TAMBAH</button>
+                    </div>
+                    <div class="card-bottom-content">
+                        <div class="card-bottom-text">
+                            <h3>Simpan kartu bank!</h3>
+                            <p>Transaksi bebas ribet dengan berbagai pilihan<br>pembayaran.</p>
+                        </div>
+                        <button class="btn-buka">BUKA</button>
+                    </div>
+                    <div style="position: absolute; right: -15px; bottom: -15px; width: 70px; height: 45px; background: #118EEA; border-radius: 6px; transform: rotate(-15deg); opacity: 0.9;"></div>
+                    <div style="position: absolute; right: 15px; bottom: -20px; width: 70px; height: 45px; background: #0056b3; border-radius: 6px; transform: rotate(-5deg); opacity: 0.9;"></div>
+                </div>
+            </div>
+
+            <div class="section-label">INVESTASI</div>
+            <div class="card-white-bottom" style="margin-top: 0; border-radius: 16px; margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                    <div style="font-size: 15px; font-weight: 800; color: #333;">Saatnya berinvestasi</div>
+                    <button class="add-btn">+ TAMBAH</button>
+                </div>
+                <div class="card-bottom-content">
+                    <div class="card-bottom-text"><p>Memulai impian dari nominal kecil.</p></div>
+                    <button class="btn-buka">BUKA</button>
+                </div>
+                <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 20px; background: url('data:image/svg+xml;utf8,<svg viewBox=\"0 0 1440 320\" xmlns=\"http://www.w3.org/2000/svg\"><path fill=\"%23F4F5F7\" fill-opacity=\"1\" d=\"M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,250.7C960,235,1056,181,1152,165.3C1248,149,1344,171,1392,181.3L1440,192L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z\"></path></svg>'); background-size: cover; background-position: bottom; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px;"></div>
+            </div>
+            
+            <div style="text-align: center; padding: 10px 0; color: #ddd; font-weight: 800; font-size: 16px;"><i class="fa-solid fa-circle-notch"></i> WALLET</div>
+        </div>
+    </div>
+
+    <!-- ================= PAGE 4: SAYA ================= -->
+    <div id="page-saya" class="page">
+        <div class="saya-header">
+            <div class="tab-switch">
+                <div class="tab-btn active">Personal</div>
+                <div class="tab-btn">Bisnis</div>
+            </div>
+
+            <div class="profile-row">
+                <img src="https://i.ibb.co.com/hxV5NXV4/wwwxxxjjj.jpg" class="profile-img" alt="Profile">
+                <div class="profile-info">
+                    <h2><span id="nama-user">RAQILA FATHAN FADHILAH</span> <i class="fa-solid fa-chevron-right" style="font-size: 12px;"></i></h2>
+                    <p>08••••••••80</p>
+                    <div class="badge-row">
+                        <div class="premium-tag"><i class="fa-solid fa-crown"></i> PREMIUM</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qr-protect-btns">
+                <button class="qr-btn"><i class="fa-solid fa-qrcode"></i> QR SAYA</button>
+                <button class="protect-btn"><i class="fa-solid fa-shield-halved"></i> Proteksi Xtra</button>
+            </div>
+        </div>
+
+        <div class="saya-content">
+            <div class="white-card" style="padding: 20px 10px;">
+                <div class="menu-grid-3">
+                    <a href="#" class="menu-item"><div class="icon-circle" style="background: #E3F2FD; color: #118EEA;"><i class="fa-solid fa-wallet"></i></div><span class="title">Saldo</span><span class="sub" style="color: #118EEA;" id="saldo-saya">Rp 4.633.010</span></a>
+                    <a href="#" class="menu-item"><div class="icon-circle" style="background: #E3F2FD; color: #118EEA;"><i class="fa-solid fa-file-invoice-dollar"></i></div><span class="title">SeaPayLater</span><span class="sub" style="color: #118EEA;">Pay Later</span></a>
+                    <a href="#" class="menu-item"><div class="icon-circle" style="background: #E3F2FD; color: #118EEA;"><i class="fa-solid fa-square-plus"></i></div><span class="title">SeaPay+</span><span class="sub" style="color: #118EEA;">Untung Harian!</span></a>
+                    <a href="#" class="menu-item"><div class="icon-circle" style="background: #FFEBEE; color: #E53935;"><i class="fa-solid fa-bullseye"></i></div><span class="title">SeaPay Goals</span><span class="sub" style="color: #118EEA;">Rp214.000</span></a>
+                    <a href="#" class="menu-item"><div class="icon-circle" style="background: #FFF8E1; color: #FFB300;"><i class="fa-solid fa-users"></i></div><span class="title">Rek. Keluarga</span><span class="sub" style="color: #118EEA;">Aktivasi Yuk!</span></a>
+                    <a href="#" class="menu-item"><div class="icon-circle" style="background: #FFF8E1; color: #FFB300;"><i class="fa-solid fa-coins"></i></div><span class="title">eMAS</span><span class="sub" style="color: #118EEA;">Rp6.130</span></a>
+                </div>
+                <div class="dots"><div class="dot active"></div><div class="dot"></div><div class="dot"></div></div>
+            </div>
+
+            <div class="money-flow">
+                <div class="money-item">
+                    <div class="money-icon in"><i class="fa-solid fa-arrow-down"></i></div>
+                    <div class="money-text"><span>Uang Masuk</span><strong>Rp7.843.349</strong></div>
+                </div>
+                <div class="divider"></div>
+                <div class="money-item">
+                    <div class="money-icon out"><i class="fa-solid fa-arrow-up"></i></div>
+                    <div class="money-text"><span>Uang Keluar</span><strong>Rp5.083.700</strong></div>
+                </div>
+            </div>
+
+            <div class="list-menu">
+                <div class="list-item"><div class="list-icon" style="color: #118EEA; background: #E3F2FD;"><i class="fa-solid fa-qrcode"></i></div><div class="list-text">Bikin QRIS usahamu. Gratis!</div><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="list-item"><div class="list-icon" style="color: #FF9800; background: #FFF3E0;"><i class="fa-solid fa-file-invoice"></i></div><div class="list-text">My Bills</div><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="list-item"><div class="list-icon" style="color: #4CAF50; background: #E8F5E9;"><i class="fa-solid fa-shirt"></i></div><div class="list-text">Koleksi Skin</div><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="list-item"><div class="list-icon" style="color: #FF9800; background: #FFF3E0;"><i class="fa-solid fa-ticket"></i></div><div class="list-text">Voucher Promo</div><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="list-item"><div class="list-icon" style="color: #118EEA; background: #E3F2FD;"><i class="fa-solid fa-gear"></i></div><div class="list-text">Pengaturan</div><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="list-item"><div class="list-icon" style="color: #4CAF50; background: #E8F5E9;"><i class="fa-solid fa-circle-info"></i></div><div class="list-text">Info Umum</div><i class="fa-solid fa-chevron-right"></i></div>
+                <div class="list-item"><div class="list-icon" style="color: #118EEA; background: #E3F2FD;"><i class="fa-solid fa-headset"></i></div><div class="list-text">DIANA siap membantu!<small>Yuk ngobrol untuk mendapatkan bantuan.</small></div><i class="fa-solid fa-chevron-right"></i></div>
+            </div>
+            
+            <div class="version">Version 2.155.0</div>
+        </div>
+    </div>
+
+    <!-- ================= BOTTOM NAVBAR ================= -->
+    <div class="bottom-nav-container">
+        <div class="liquid-nav">
+            <div class="nav-item active" onclick="switchPage('beranda', this)">
+                <i class="fa-solid fa-house"></i>
+                <span>Beranda</span>
+            </div>
+            <div class="nav-item" onclick="switchPage('aktivitas', this)">
+                <i class="fa-solid fa-file-lines"></i>
+                <span>Aktivitas</span>
+            </div>
+            
+            <div class="nav-pay-wrapper">
+                <div class="nav-pay-glass">
+                    <i class="fa-solid fa-qrcode"></i>
+                    <span>PAY</span>
+                </div>
+            </div>
+
+            <div class="nav-item" onclick="switchPage('dompet', this)">
+                <i class="fa-solid fa-wallet"></i>
+                <span>Dompet</span>
+            </div>
+            <div class="nav-item" onclick="switchPage('saya', this)">
+                <i class="fa-regular fa-circle-user"></i>
+                <span>Saya</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= BOTTOM SHEET: INPUT TRANSAKSI ================= -->
+    <div class="overlay" id="overlay-input" onclick="closeSheet('input')"></div>
+    
+    <div class="bottom-sheet" id="bottomSheet-input">
+        <div class="sheet-handle"></div>
+        
+        <!-- STEP 1: INPUT NOMOR -->
+        <div class="step-input" id="stepPhone">
+            <div class="sheet-header" style="width:100%;">
+                <div class="sheet-title" id="titlePhone">Kirim Uang</div>
+                <button class="close-btn" onclick="closeSheet('input')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="font-size:13px; color:#888; margin-bottom:20px;" id="descPhone">Masukkan nomor tujuan</div>
+            
+            <div class="phone-input-box" id="displayPhone">
+                <span class="placeholder">08••••••••••</span>
+            </div>
+            
+            <div class="numpad" style="margin-top:20px;">
+                <button class="num-btn" onclick="pressPhone('1')">1</button>
+                <button class="num-btn" onclick="pressPhone('2')">2</button>
+                <button class="num-btn" onclick="pressPhone('3')">3</button>
+                <button class="num-btn" onclick="pressPhone('4')">4</button>
+                <button class="num-btn" onclick="pressPhone('5')">5</button>
+                <button class="num-btn" onclick="pressPhone('6')">6</button>
+                <button class="num-btn" onclick="pressPhone('7')">7</button>
+                <button class="num-btn" onclick="pressPhone('8')">8</button>
+                <button class="num-btn" onclick="pressPhone('9')">9</button>
+                <button class="num-btn action" onclick="clearPhone()">C</button>
+                <button class="num-btn" onclick="pressPhone('0')">0</button>
+                <button class="num-btn action" onclick="deletePhone()"><i class="fa-solid fa-delete-left"></i></button>
+            </div>
+            
+            <button class="btn-submit" onclick="nextToAmount()">Lanjutkan</button>
+        </div>
+
+        <!-- STEP 2: INPUT NOMINAL -->
+        <div class="step-amount" id="stepAmount">
+            <div class="sheet-header" style="width:100%;">
+                <div class="sheet-title" id="titleAmount">Masukkan Nominal</div>
+                <button class="close-btn" onclick="closeSheet('input')"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="amount-display" id="displayAmount" style="margin-top:20px;">
+                <span>Rp</span>0
+            </div>
+            
+            <div class="numpad">
+                <button class="num-btn" onclick="pressAmount('1')">1</button>
+                <button class="num-btn" onclick="pressAmount('2')">2</button>
+                <button class="num-btn" onclick="pressAmount('3')">3</button>
+                <button class="num-btn" onclick="pressAmount('4')">4</button>
+                <button class="num-btn" onclick="pressAmount('5')">5</button>
+                <button class="num-btn" onclick="pressAmount('6')">6</button>
+                <button class="num-btn" onclick="pressAmount('7')">7</button>
+                <button class="num-btn" onclick="pressAmount('8')">8</button>
+                <button class="num-btn" onclick="pressAmount('9')">9</button>
+                <button class="num-btn action" onclick="clearAmount()">C</button>
+                <button class="num-btn" onclick="pressAmount('0')">0</button>
+                <button class="num-btn action" onclick="deleteAmount()"><i class="fa-solid fa-delete-left"></i></button>
+            </div>
+            
+            <button class="btn-submit" onclick="processPayment()" style="background:#00C853; box-shadow:0 4px 10px rgba(0, 200, 83, 0.3);">Konfirmasi</button>
+        </div>
+
+        <!-- STEP 3: SUCCESS -->
+        <div class="step-success" id="stepSuccess">
+            <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+            <div class="success-title" id="successTitle">Berhasil!</div>
+            <div class="success-desc" id="successDesc">Transaksi Anda telah diproses dengan aman.</div>
+            <button class="btn-submit" onclick="closeSheet('input')" style="margin-top:10px;">Selesai</button>
+        </div>
+    </div>
+
+    <!-- ================= BOTTOM SHEET: DETAIL TRANSAKSI ================= -->
+    <div class="overlay" id="overlay-detail" onclick="closeSheet('detail')"></div>
+    <div class="bottom-sheet" id="bottomSheet-detail" style="min-height: auto; padding-bottom: 40px;">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+            <div class="sheet-title">Detail Transaksi</div>
+            <button class="close-btn" onclick="closeSheet('detail')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div style="text-align: center; margin: 20px 0;">
+            <div class="success-icon" id="detail-icon" style="width: 60px; height: 60px; font-size: 30px; background: #00C853; margin-bottom: 10px;"><i class="fa-solid fa-check"></i></div>
+            <div style="font-size: 24px; font-weight: 800; color: #333;" id="detail-amount">Rp 50.000</div>
+            <div style="font-size: 13px; color: #888; margin-top: 5px;" id="detail-status">Berhasil</div>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <div class="trx-detail-row">
+                <span class="trx-detail-label">ID Transaksi</span>
+                <span class="trx-detail-val" id="detail-id">TRX-123456789</span>
+            </div>
+            <div class="trx-detail-row">
+                <span class="trx-detail-label" id="detail-target-label">Nomor Penerima</span>
+                <span class="trx-detail-val" id="detail-target">-</span>
+            </div>
+            <div class="trx-detail-row">
+                <span class="trx-detail-label">Waktu</span>
+                <span class="trx-detail-val" id="detail-time">-</span>
+            </div>
+        </div>
+        
+        <button class="btn-submit" onclick="closeSheet('detail')" style="margin-top: 30px; background: #f0f0f0; color: #333; box-shadow: none;">Tutup</button>
+    </div>
+
+</div>
+
+<script>
+    // --- DATA STATE ---
+    let userBalance = 4633010; // Saldo awal
+    let transactions = [];
+
+    // --- NAVIGASI HALAMAN ---
+    function switchPage(pageName, element) {
+        document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+        const targetPage = document.getElementById('page-' + pageName);
+        if (targetPage) targetPage.classList.add('active');
+
+        if(element) {
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            element.classList.add('active');
+        }
+    }
+
+    // --- ANIMASI SALDO ---
+    function toggleSaldo() {
+        const wrap = document.getElementById('saldo-wrap');
+        const eye = document.getElementById('eye-icon');
+        wrap.classList.toggle('saldo-hidden');
+        if (wrap.classList.contains('saldo-hidden')) {
+            eye.classList.remove('fa-eye-slash');
+            eye.classList.add('fa-eye');
+        } else {
+            eye.classList.remove('fa-eye');
+            eye.classList.add('fa-eye-slash');
+        }
+    }
+
+    // --- UPDATE SALDO VISUAL ---
+    function updateBalanceDisplay() {
+        // Format dengan titik ribuan (contoh: 4.633.010)
+        let formatted = userBalance.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        document.getElementById('saldo-beranda').innerText = "Rp " + formatted;
+        document.getElementById('saldo-saya').innerText = "Rp " + formatted;
+    }
+
+    // --- LOGIKA MULTI-STEP MODAL ---
+    let currentFlowType = ""; 
+    let phoneNumber = "";
+    let currentAmount = "0";
+
+    function startFlow(type, requirePhone, phoneDesc) {
+        currentFlowType = type;
+        
+        // Setup UI
+        document.getElementById('titlePhone').innerText = type;
+        document.getElementById('descPhone').innerText = "Masukkan " + phoneDesc.toLowerCase();
+        
+        // Buka Overlay Input
+        document.getElementById('overlay-input').classList.add('active');
+        document.getElementById('bottomSheet-input').classList.add('active');
+        
+        // Reset Step
+        showStep('phone');
+        
+        // Reset data
+        phoneNumber = "";
+        currentAmount = "0";
+        updatePhoneDisplay();
+        updateAmountDisplay();
+    }
+
+    function closeSheet(type) {
+        if(type === 'input') {
+            document.getElementById('overlay-input').classList.remove('active');
+            document.getElementById('bottomSheet-input').classList.remove('active');
+        } else if (type === 'detail') {
+            document.getElementById('overlay-detail').classList.remove('active');
+            document.getElementById('bottomSheet-detail').classList.remove('active');
+        }
+    }
+
+    function showStep(step) {
+        document.getElementById('stepPhone').classList.remove('active');
+        document.getElementById('stepAmount').classList.remove('active');
+        document.getElementById('stepSuccess').classList.remove('active');
+
+        if (step === 'phone') {
+            document.getElementById('stepPhone').classList.add('active');
+        } else if (step === 'amount') {
+            document.getElementById('stepAmount').classList.add('active');
+            document.getElementById('titleAmount').innerText = (currentFlowType === 'Top Up') ? "Nominal Top Up" : "Nominal Transfer";
+        } else if (step === 'success') {
+            document.getElementById('stepSuccess').classList.add('active');
+        }
+    }
+
+    // --- LOGIKA NOMOR HP ---
+    function updatePhoneDisplay() {
+        const el = document.getElementById('displayPhone');
+        if (phoneNumber === "") {
+            el.innerHTML = '<span class="placeholder">08••••••••••</span>';
+        } else {
+            let formatted = phoneNumber;
+            if(formatted.startsWith('08')) {
+                formatted = formatted.replace(/(\d{4})(\d{4})(\d{0,4})/, "$1-$2-$3");
+                if(formatted.endsWith('-')) formatted = formatted.slice(0, -1);
+            }
+            el.innerHTML = formatted;
+        }
+    }
+
+    function pressPhone(num) {
+        if (phoneNumber.length < 13) {
+            phoneNumber += num;
+            updatePhoneDisplay();
+        }
+    }
+    function deletePhone() {
+        phoneNumber = phoneNumber.slice(0, -1);
+        updatePhoneDisplay();
+    }
+    function clearPhone() {
+        phoneNumber = "";
+        updatePhoneDisplay();
+    }
+
+    // --- LOGIKA NOMINAL ---
+    function updateAmountDisplay() {
+        let formatted = currentAmount.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        document.getElementById('displayAmount').innerHTML = `<span>Rp</span>${formatted}`;
+    }
+
+    function pressAmount(num) {
+        if (currentAmount === "0") {
+            currentAmount = num;
+        } else {
+            currentAmount += num;
+        }
+        updateAmountDisplay();
+    }
+    function deleteAmount() {
+        if (currentAmount.length > 1) {
+            currentAmount = currentAmount.slice(0, -1);
+        } else {
+            currentAmount = "0";
+        }
+        updateAmountDisplay();
+    }
+    function clearAmount() {
+        currentAmount = "0";
+        updateAmountDisplay();
+    }
+
+    // --- NAVIGASI ALUR ---
+    function nextToAmount() {
+        if (phoneNumber.length < 9) {
+            alert("Masukkan nomor telepon yang valid");
+            return;
+        }
+        showStep('amount');
+    }
+
+    function processPayment() {
+        if (currentAmount === "0") {
+            alert("Nominal tidak boleh kosong");
+            return;
+        }
+
+        let amountNum = parseInt(currentAmount);
+        
+        // Cek saldo jika Kirim
+        if (currentFlowType === 'Kirim' && amountNum > userBalance) {
+            alert("Saldo tidak mencukupi untuk melakukan transaksi ini.");
+            return;
+        }
+
+        setTimeout(() => {
+            showStep('success');
+            
+            let trxId = "TRX" + Math.floor(Math.random() * 1000000000);
+            let now = new Date();
+            let timeStr = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + " • " + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            let desc = "";
+            if (currentFlowType === 'Kirim') {
+                desc = `Uang sebesar Rp ${currentAmount.replace(/\B(?=(\d{3})+(?!\d))/g, ".")} telah berhasil dikirim ke nomor ${phoneNumber}.`;
+                userBalance -= amountNum; // Kurangi saldo
+            } else if (currentFlowType === 'Top Up') {
+                desc = `Berhasil Top Up saldo Dari ${phoneNumber}.`;
+                userBalance += amountNum; // Tambah saldo
+            } else {
+                desc = `Permintaan sebesar Rp ${currentAmount.replace(/\B(?=(\d{3})+(?!\d))/g, ".")} telah dikirim ke ${phoneNumber}.`;
+                // Minta tidak mengubah saldo
+            }
+            document.getElementById('successDesc').innerText = desc;
+
+            // Update visual saldo
+            updateBalanceDisplay();
+
+            // Simpan ke Riwayat
+            transactions.unshift({
+                id: trxId,
+                type: currentFlowType,
+                amount: currentAmount,
+                phone: phoneNumber,
+                time: timeStr,
+                status: "Berhasil"
+            });
+
+            renderTransactions();
+
+        }, 800);
+    }
+
+    // --- RENDER RIWAYAT TRANSAKSI ---
+    function renderTransactions() {
+        const listContainer = document.getElementById('transaksi-list');
+        const emptyState = document.getElementById('empty-state');
+        
+        Array.from(listContainer.children).forEach(child => {
+            if(child.id !== 'empty-state') child.remove();
+        });
+
+        if (transactions.length === 0) {
+            emptyState.style.display = 'block';
+            return;
+        }
+
+        emptyState.style.display = 'none';
+
+        transactions.forEach((trx, index) => {
+            let isIncoming = (trx.type === 'Top Up' || trx.type === 'Minta');
+            let iconClass = isIncoming ? 'in' : 'out';
+            let iconSymbol = isIncoming ? 'fa-arrow-down' : 'fa-arrow-up';
+            let amountClass = isIncoming ? 'in' : 'out';
+            let amountSign = isIncoming ? '+' : '-';
+            
+            let formattedAmount = trx.amount.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            let titleText = trx.type;
+            let subText = (trx.type === 'Top Up') ? "Dari " + trx.phone : "Ke " + trx.phone;
+
+            let html = `
+                <div class="transaksi-item" onclick="openDetail(${index})">
+                    <div class="trx-left">
+                        <div class="trx-icon ${iconClass}"><i class="fa-solid ${iconSymbol}"></i></div>
+                        <div class="trx-details">
+                            <h4>${titleText}</h4>
+                            <p>${subText} • ${trx.time.split(' • ')[0]}</p>
+                        </div>
+                    </div>
+                    <div class="trx-amount ${amountClass}">${amountSign} Rp ${formattedAmount}</div>
+                </div>
+            `;
+            listContainer.insertAdjacentHTML('beforeend', html);
+        });
+    }
+
+    // --- DETAIL TRANSAKSI ---
+    function openDetail(index) {
+        let trx = transactions[index];
+        
+        let formattedAmount = trx.amount.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        document.getElementById('detail-amount').innerText = `Rp ${formattedAmount}`;
+        document.getElementById('detail-id').innerText = trx.id;
+        document.getElementById('detail-time').innerText = trx.time;
+        
+        if (trx.type === 'Top Up') {
+            document.getElementById('detail-target-label').innerText = "Sumber Dana";
+            document.getElementById('detail-target').innerText = trx.phone;
+        } else if (trx.type === 'Kirim') {
+            document.getElementById('detail-target-label').innerText = "Nomor Penerima";
+            document.getElementById('detail-target').innerText = trx.phone;
+        } else {
+            document.getElementById('detail-target-label').innerText = "Nomor Peminta";
+            document.getElementById('detail-target').innerText = trx.phone;
+        }
+
+        document.getElementById('overlay-detail').classList.add('active');
+        document.getElementById('bottomSheet-detail').classList.add('active');
+    }
+</script>
+
+</body>
+</html>
